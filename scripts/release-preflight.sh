@@ -235,7 +235,7 @@ function check_changelog(){
 }
 
 function check_version_newer(){
-  local tag version highest=""
+  local tag version
   if ! git rev-parse --git-dir >/dev/null 2>&1; then
     printf '%s' 'unknown(not a git repository)'
     return
@@ -245,6 +245,7 @@ function check_version_newer(){
     printf '%s' 'unknown(git tag failed)'
     return
   fi
+  local -a versions=()
   while IFS= read -r tag; do
     [ -n "${tag}" ] || continue
     version="${tag#v}"
@@ -255,11 +256,15 @@ function check_version_newer(){
       # commit from pre-empting the tag phase's distinct exit 18.
       continue
     fi
-    if [ -z "${highest}" ] || [ "$(version_compare "${version}" "${highest}")" = 1 ]; then
-      highest="${version}"
-    fi
+    versions+=("${version}")
   done <<< "${tags}"
-  if [ -z "${highest}" ] || version_is_newer "${VERSION}" "${highest}"; then
+  if [ "${#versions[@]}" -eq 0 ]; then
+    printf '%s' ok
+    return
+  fi
+  local highest
+  highest=$(version_highest "${versions[@]}")
+  if version_is_newer "${VERSION}" "${highest}"; then
     printf '%s' ok
   else
     printf '%s' not-newer

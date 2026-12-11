@@ -21,6 +21,14 @@ jobs:
       - name: Run ${{ matrix.suite }}
         run: bash "scripts/tests/${{ matrix.suite }}.sh"
 
+  python:
+    name: "test version_compare.py"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Run version_compare tests
+        run: python3 scripts/tests/test_version_compare.py
+
   lint:
     name: "lint shell scripts"
     runs-on: ubuntu-latest

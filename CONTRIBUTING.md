@@ -75,6 +75,9 @@ the release workflow in `TNG-release/JGiven-Release`:
 * `scripts/release-preflight.sh` - the read-only existence preflight (tag,
   Maven Central, plugin portal, GitHub release, gh-pages post, changelog,
   version ordering).
+* `scripts/source_files/version_compare.py` - the canonical version grammar
+  and ordering (three numeric components, optional `-`-prefixed pre-release
+  suffix; no `v` prefix) used by the release scripts and the preflight.
 * `scripts/publishSite.sh` - the single gh-pages writer (javadoc, user guide,
   JGiven report, snapshot report and release post in one commit).
 * `scripts/publishReleaseOnGithub.sh` - the GitHub release.
