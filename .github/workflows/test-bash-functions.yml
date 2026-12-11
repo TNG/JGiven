@@ -2,19 +2,30 @@ name: "Test bash functions"
 on: [push, pull_request]
 
 jobs:
-  validateReleaseFunctions:
-    name: "validate release functions"
+  suites:
+    name: "test ${{ matrix.suite }}"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - test_release_functions
+          - test_helper_functions
+          - test_publishReleaseOnGithub
+          - test_release_preflight
+          - test_publish_site
+          - test_release_cli
+          - test_capabilities
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Run ${{ matrix.suite }}
+        run: bash "scripts/tests/${{ matrix.suite }}.sh"
+
+  lint:
+    name: "lint shell scripts"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Run release functions test
-        run: "bash scripts/tests/test_release_functions.sh"
-      - name: Run GitHub release publication tests
-        run: "bash scripts/tests/test_publishReleaseOnGithub.sh"
-  validateHelperFunctions:
-    name: "validate helper functions"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Run helper functions test
-        run: "bash scripts/tests/test_helper_functions.sh"
+      - name: Syntax check (bash -n)
+        run: |
+          bash -n scripts/*.sh scripts/source_files/*.sh scripts/tests/*.sh

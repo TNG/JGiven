@@ -1,4 +1,32 @@
 #!/usr/bin/env bash
+#
+# publishReleaseOnGithub.sh - create the GitHub release for a JGiven version.
+#
+# Usage:
+#   publishReleaseOnGithub.sh --version=<x.y.z> [--credentials=<user:token>]
+#
+# The version is given without the "v" prefix; the script adds it for the tag.
+# The release body is the Markdown under "# Release v<version>" in CHANGELOG.md.
+#
+# Environment:
+#   RELEASE_TOKEN  Token with permission to read and write repository contents.
+#   GITHUB_TOKEN   Fallback when RELEASE_TOKEN is not set.
+#   RELEASE=true   Publish the release; otherwise it is created as a draft.
+#
+# The token is sent to curl on stdin (--header @-), never in argv. The
+# deprecated --credentials option is still accepted during the transition
+# window (the value is used for this request and never echoed); environment
+# tokens take precedence. It will be removed after the release-repo PR that
+# moves the workflow to this script has merged.
+#
+# Exit codes:
+#   0   release created, or already published (nothing to do)
+#   11  missing --version
+#   12  malformed version
+#   1   invalid invocation, missing/invalid token, changelog missing, existing
+#       draft, or an unexpected GitHub API response
+#
+# Requirements: bash, curl, jq.
 
 # Do not trace authentication, even when invoked with bash -x.
 set +x

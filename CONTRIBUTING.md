@@ -62,3 +62,53 @@ is still skipped without requiring local changelog content.
 The legacy `--credentials=username:token` option remains supported with a
 deprecation warning, but exposes credentials in process arguments. Environment
 tokens take precedence over this option.
+
+## Releasing JGiven
+
+The release mechanics live in `scripts/` and are the single source of truth for
+the release workflow in `TNG-release/JGiven-Release`:
+
+* `scripts/release.sh` - the phase-selectable release driver. The historical
+  `scripts/release.sh <version>` order (bump, verify, tag, publish, push) is
+  still the default; the workflow uses `--version=<v> --through=push` and
+  `--phase=publish`.
+* `scripts/release-preflight.sh` - the read-only existence preflight (tag,
+  Maven Central, plugin portal, GitHub release, gh-pages post, changelog,
+  version ordering).
+* `scripts/publishSite.sh` - the single gh-pages writer (javadoc, user guide,
+  JGiven report, snapshot report and release post in one commit).
+* `scripts/publishReleaseOnGithub.sh` - the GitHub release.
+* `scripts/publishJGivenReports.sh --build-only` - the report build used by the
+  workflow's `docs-report` job.
+
+`scripts/release-capabilities` is the capability contract. Read it from a
+pinned commit; never invoke `release.sh` on an old branch to discover what it
+supports:
+
+```bash
+git show <commit>:scripts/release-capabilities
+# or
+scripts/show-release-capabilities.sh --commit=<commit>
+```
+
+Mechanics always come from the released commit. There is deliberately no
+"tooling ref" input: it would run code that does not match the branch being
+released and would widen the trust boundary.
+
+Credentials are supplied through the environment only (`ORG_GRADLE_PROJECT_*`
+for Central and signing, `GRADLE_PLUGIN_RELEASE_KEY`/`_SECRET` for the plugin
+portal, `RELEASE_TOKEN`/`GITHUB_TOKEN` for GitHub, `GH_TOKEN` for preflight API
+reads). The phased scripts never pass a secret as a `-P` argument or in a URL;
+the plugin credentials are written to a mode-0600
+`GRADLE_USER_HOME/gradle.properties` that the scripts remove again. The
+currently deployed monolith still clones with a token-bearing URL during the
+transition window; the scripts never print that URL, and the release-repo PR
+retires it. Every script header documents its usage, its environment contract
+and its exit codes.
+
+A local phased release can be inspected without writing anything:
+
+```bash
+scripts/release.sh --version=1.2.3 --phase=resolve
+scripts/release.sh --version=1.2.3 --through=push --dry-run
+```

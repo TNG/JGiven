@@ -8,6 +8,9 @@ source "${SCRIPT_LOCATION}/test_runner.sh"
 # shellcheck source=scripts/source_files/changelog_functions.sh
 source "${SCRIPT_LOCATION}/../source_files/changelog_functions.sh"
 
+# Tests must not depend on the caller's environment.
+unset GH_TOKEN RELEASE_TOKEN GITHUB_TOKEN RELEASE CI HTTP_TIMEOUT UPSTREAM_URL UPSTREAM_REPO
+
 test_directory=$(mktemp -d)
 trap 'rm -rf "${test_directory}"' EXIT
 export test_directory

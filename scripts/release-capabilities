@@ -1,0 +1,37 @@
+# Capability contract for the JGiven release scripts.
+#
+# This file is data, not a script. The release workflow reads it from the
+# pinned commit with:
+#
+#   git show <commit>:scripts/release-capabilities
+#
+# and refuses to start when a capability it needs is missing. Never invoke the
+# branch's release.sh to discover capabilities: an older branch would
+# misparse the arguments or, worse, start releasing.
+#
+# One capability token per line; blank lines and lines starting with "#" are
+# ignored. Adding or removing an entry point requires updating this file and
+# scripts/tests/test_capabilities.sh.
+#
+# Token              Entry point
+# -----------------  ---------------------------------------------------------
+# preflight          scripts/release-preflight.sh
+# release-phases     scripts/release.sh (--phase/--through/--resume)
+# site-publish       scripts/publishSite.sh
+# docs-report        scripts/publishJGivenReports.sh --build-only
+# build-javadoc      scripts/publishJavadoc.sh --build-only
+# build-userguide    scripts/publishAsciidoc.sh --build-only
+# build-report       scripts/publishJGivenReports.sh --build-only
+# github-release     scripts/publishReleaseOnGithub.sh
+#
+# docs-report is the workflow job capability; build-report is the build-only
+# entry point that job calls. They intentionally resolve to the same script.
+
+preflight
+release-phases
+site-publish
+docs-report
+build-javadoc
+build-userguide
+build-report
+github-release
