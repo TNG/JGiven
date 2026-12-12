@@ -3,7 +3,7 @@ plugins {
 }
 
 checkstyle {
-    toolVersion = "14.4.0"
+    toolVersion = "14.5.0"
     configFile = file("${rootProject.projectDir}/checkstyle.xml")
 
     isShowViolations = true
